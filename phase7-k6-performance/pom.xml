@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 7 - PERFORMANCE TESTING WITH k6
+  ============================================================================
+  k6 is a separate command-line tool (you write the load test in JavaScript and run `k6 run`).
+  So this Maven project's only job is to RUN THE API under test, which k6 then hammers.
+
+  The pom has no test libraries - just the exec-maven-plugin so you can start the server with
+  `mvn exec:java`. The performance "tests" live in the k6/ folder as .js files.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase7-k6-performance</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <build>
+        <plugins>
+            <!--
+              exec-maven-plugin: lets you run a Java main class straight from Maven.
+              `mvn compile exec:java` will start com.example.pizza.Main (the API server).
+            -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.5.0</version>
+                <configuration>
+                    <mainClass>com.example.pizza.Main</mainClass>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

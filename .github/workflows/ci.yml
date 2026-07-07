@@ -1,0 +1,58 @@
+# ============================================================================
+# ROOT CI workflow - runs ALL phases on every push/PR.
+# On GitHub's ubuntu-latest runners, Docker is standard, so the Testcontainers
+# phases (5 & 6) work with a plain `mvn test` - none of the Colima/api.version
+# workarounds (needed only on the local bleeding-edge Docker) are required here.
+# ============================================================================
+name: All Phases CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  no-docker-phases:
+    name: Phases 0-4 (no Docker)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        phase:
+          - phase0-restassured-basics
+          - phase1-params-and-extracting
+          - phase2-post-and-serialization
+          - phase3-schema-and-specs
+          - phase4-github-actions-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build & test ${{ matrix.phase }}
+        working-directory: ${{ matrix.phase }}
+        run: mvn -B clean verify
+
+  docker-phases:
+    name: Phases 5-6 (Testcontainers)
+    runs-on: ubuntu-latest        # Docker is preinstalled and standard on this runner
+    strategy:
+      fail-fast: false
+      matrix:
+        phase:
+          - phase5-testcontainers-intro
+          - phase6-testcontainers-restassured
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build & test ${{ matrix.phase }}
+        working-directory: ${{ matrix.phase }}
+        run: mvn -B clean test     # plain test - standard Docker, no overrides needed
+

@@ -1,0 +1,53 @@
+# ============================================================================
+# GitHub Actions WORKFLOW - runs the API tests automatically on every push/PR.
+#
+# HOW IT WORKS: GitHub looks for YAML files under `.github/workflows/` at the ROOT of a
+# repository. When a matching event happens (push, pull_request), GitHub spins up a fresh
+# virtual machine ("runner") and executes the steps below. If `mvn verify` fails, the
+# check goes red and (with branch protection) the PR cannot be merged.
+#
+# NOTE: in a real repo this file lives at <repo-root>/.github/workflows/ci.yml. It is placed
+# inside this phase folder ONLY so you can study it next to the lesson.
+# ============================================================================
+
+name: API Tests CI                 # Shows up as the workflow name in the Actions tab.
+
+# WHEN to run.
+on:
+  push:
+    branches: [ main ]             # run on every push to main
+  pull_request:                    # run on every PR (any target branch)
+  workflow_dispatch:               # also allow running it manually from the UI
+
+jobs:
+  build-and-test:                  # one job; you can have many that run in parallel
+    runs-on: ubuntu-latest         # the OS image of the runner GitHub provides
+
+    steps:
+      # 1. Get your code onto the runner.
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      # 2. Install Java 21 AND turn on Maven dependency caching (faster builds).
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin    # the Eclipse Temurin JDK
+          java-version: '21'
+          cache: maven             # caches ~/.m2 between runs
+
+      # 3. Run the build + tests. -B = batch (no colour/prompts, cleaner logs).
+      #    `verify` runs through the test phase (and integration tests in later phases).
+      - name: Run Maven tests
+        working-directory: phase4-github-actions-ci   # build just this phase
+        run: mvn -B clean verify
+
+      # 4. Always upload the test reports as an artifact, even if tests failed,
+      #    so you can download and inspect them from the run page.
+      - name: Upload test reports
+        if: always()               # run this step whether the build passed or failed
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: phase4-github-actions-ci/target/surefire-reports/
+

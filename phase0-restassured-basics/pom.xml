@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ============================================================================
+  PHASE 0 - REST ASSURED BASICS
+  ============================================================================
+  Goal of this pom: bring in the TWO libraries you need to write API tests, and nothing else.
+
+    1. rest-assured : the API testing library (the given()/when()/then() DSL)
+    2. junit-jupiter: the test engine that runs your @Test methods
+
+  Notice there is NO web-server dependency. Our "system under test" (PizzaServer) uses the
+  JDK's built-in HttpServer, so the pom stays focused entirely on TESTING tools.
+-->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.example</groupId>
+    <artifactId>phase0-restassured-basics</artifactId>
+    <version>1.0.0</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.release>21</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <!-- Version properties: one place to bump each library. -->
+        <rest-assured.version>5.4.0</rest-assured.version>
+        <junit.version>5.10.3</junit.version>
+    </properties>
+
+    <dependencies>
+        <!--
+          REST Assured - the star of this phase.
+          It provides the fluent given()/when()/then() DSL for calling HTTP APIs and asserting
+          on the response. scope=test because it is only used by test code.
+          It also transitively brings in Hamcrest (the matcher library, e.g. equalTo()) and
+          a JSON/XML path engine, so you do not declare those separately.
+        -->
+        <dependency>
+            <groupId>io.rest-assured</groupId>
+            <artifactId>rest-assured</artifactId>
+            <version>${rest-assured.version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- JUnit 5 - runs the @Test methods. -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- surefire runs our tests in the `test` phase (see the Maven path, Phase 1/5). -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>3.2.5</version>
+                <configuration>
+                    <trimStackTrace>false</trimStackTrace>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>
+

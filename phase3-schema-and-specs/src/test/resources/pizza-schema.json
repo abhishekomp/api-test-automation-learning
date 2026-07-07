@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Pizza",
+  "type": "object",
+  "required": ["id", "name", "size", "price"],
+  "properties": {
+    "id":    { "type": "integer" },
+    "name":  { "type": "string" },
+    "size":  { "type": "string", "enum": ["SMALL", "MEDIUM", "LARGE"] },
+    "price": { "type": "number" }
+  }
+}
+
